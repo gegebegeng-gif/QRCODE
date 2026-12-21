@@ -1,12 +1,19 @@
 // src/App.tsx
-import { useRef, useState } from "react";
-import { HexColorPicker } from "react-colorful";
+import { useEffect, useRef, useState } from "react";
+import { HexColorInput, HexColorPicker } from "react-colorful";
 import QRPreview, { type QRPreviewHandle } from "./components/QRPreview";
 import LogoUploader from "./components/LogoUploader";
 import CornerStylePicker, { type CornerDotType, type CornerFrameType } from "./components/CornerStylePicker";
 import ScorePanel from "./components/ScorePanel";
 import { analyzeQR, type ErrorCorrection } from "./engine/analyzer";
 import "./App.css";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+const supportsEyeDropper = typeof window !== "undefined" && "EyeDropper" in window;
 
 export default function App() {
   const [logo, setLogo] = useState<File | null>(null);
@@ -19,12 +26,35 @@ export default function App() {
   const [cornerStyle, setCornerStyle] = useState<CornerFrameType>("extra-rounded");
   const [cornerDotStyle, setCornerDotStyle] = useState<CornerDotType>("dot");
   const [isDownloading, setIsDownloading] = useState<"svg" | "png" | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const previewRef = useRef<QRPreviewHandle>(null);
   const analysis = analyzeQR({ url, logoSize });
 
+  useEffect(() => {
+    if (window.matchMedia("(display-mode: standalone)").matches) return;
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => setInstallPrompt(null);
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onAppInstalled);
+    };
+  }, []);
+
+  const installApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === "accepted") setInstallPrompt(null);
+  };
+
   const pickColor = async (setter: (value: string) => void) => {
     const EyeDropperLib = (window as Window & { EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> } }).EyeDropper;
-    if (!EyeDropperLib) return window.alert("EyeDropper is not supported in this browser.");
+    if (!EyeDropperLib) return;
     try { setter((await new EyeDropperLib().open()).sRGBHex); } catch { /* user cancelled */ }
   };
 
@@ -36,7 +66,14 @@ export default function App() {
   return (
     <main className="app-shell">
       <aside className="controls-panel">
-        <div className="brand-mark">Brand QR Studio</div>
+        <div className="brand-row">
+          <div className="brand-mark">Brand QR Studio</div>
+          {installPrompt && (
+            <button className="install-app-button" type="button" onClick={installApp}>
+              Install app
+            </button>
+          )}
+        </div>
         <header className="controls-heading">
           <h1>Make every scan feel on-brand.</h1>
         </header>
@@ -99,8 +136,22 @@ export default function App() {
 
 function ColorControl({ label, color, onChange, onPick }: { label: string; color: string; onChange: (value: string) => void; onPick: () => void }) {
   return <div className="color-card">
-    <div className="card-head"><span className="section-label">{label}</span><button className="eyedropper-button" type="button" onClick={onPick} title={`Pick ${label} colour`} aria-label={`Pick ${label} colour`}>⌁</button></div>
+    <div className="card-head">
+      <span className="section-label">{label}</span>
+      {supportsEyeDropper && (
+        <button className="eyedropper-button" type="button" onClick={onPick} title={`Pick ${label} color`} aria-label={`Pick ${label} color`}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m2 22 1-1h3l9-9" />
+            <path d="M3 21v-3l9-9" />
+            <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z" />
+          </svg>
+        </button>
+      )}
+    </div>
     <HexColorPicker className="color-picker" color={color} onChange={onChange} />
-    <div className="color-code"><span className="color-dot" style={{ background: color }} />{color.toUpperCase()}</div>
+    <div className="color-code">
+      <span className="color-dot" style={{ background: color }} />
+      <HexColorInput className="color-hex-input" color={color} onChange={onChange} prefixed aria-label={`${label} hex color`} />
+    </div>
   </div>;
 }

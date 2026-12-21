@@ -21,16 +21,42 @@
   backdrop-filter: blur(18px);
 }
 
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
 .brand-mark {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  margin-bottom: 12px;
   color: #3730a3;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+
+.install-app-button {
+  flex: none;
+  padding: 6px 11px;
+  border: 1px solid #d5d0fb;
+  border-radius: 999px;
+  background: #f3f1ff;
+  color: #4b3fc0;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.install-app-button:hover {
+  background: #e9e5ff;
+  border-color: #b7aef6;
+  transform: translateY(-1px);
 }
 
 .brand-mark::before {
@@ -93,13 +119,73 @@
 .range-input { width: 100%; margin: 0; accent-color: #6055d7; }
 
 .color-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.color-card { padding: 8px; border: 1px solid #e2e4eb; border-radius: 14px; background: #fff; }
-.color-card .card-head { margin-bottom: 7px; }
-.color-picker { width: 100% !important; height: 48px !important; }
-.color-code { display: flex; align-items: center; gap: 6px; margin-top: 5px; color: #6a7282; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
-.color-dot { width: 11px; height: 11px; flex: none; border: 1px solid rgba(28,36,52,.14); border-radius: 50%; }
-.eyedropper-button { display: grid; place-items: center; padding: 0; color: #4d576a; border: 1px solid #dde0e7; border-radius: 8px; background: #fff; cursor: pointer; }
-.eyedropper-button:hover { color: #4f46e5; border-color: #aaa3ed; }
+.color-card { padding: 10px 11px; border: 1px solid #e2e4eb; border-radius: 14px; background: #fff; }
+.color-card .card-head { margin-bottom: 12px; }
+.color-card .color-picker { width: 100%; height: 120px; gap: 10px; }
+.color-card .react-colorful__saturation {
+  border-bottom: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(28, 36, 52, 0.08);
+}
+.color-card .react-colorful__hue {
+  height: 12px;
+  flex: none;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(28, 36, 52, 0.08);
+}
+.color-card .react-colorful__pointer {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.14);
+}
+.color-code {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 5px 8px;
+  border: 1px solid #e2e4eb;
+  border-radius: 9px;
+  background: #f8f9fc;
+  color: #303a4d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.color-code:focus-within {
+  border-color: #7467e6;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(116, 103, 230, .12);
+}
+.color-dot { width: 12px; height: 12px; flex: none; border: 1px solid rgba(28,36,52,.18); border-radius: 50%; }
+.color-hex-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.eyedropper-button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #4d576a;
+  border: 1px solid #dde0e7;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+.eyedropper-button:hover { color: #4f46e5; border-color: #aaa3ed; background: #f6f5ff; }
 .corner-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 .preview-area { display: grid; place-items: center; padding: 34px; }
@@ -112,7 +198,8 @@
 
 .preview-card { display: grid; gap: 22px; padding: clamp(24px, 5vw, 44px); border: 1px solid rgba(28, 36, 52, .1); border-radius: 28px; background: rgba(255,255,255,.84); box-shadow: 0 24px 70px rgba(39, 36, 78, .13); backdrop-filter: blur(12px); }
 .qr-stage { display: grid; place-items: center; min-height: 370px; overflow: hidden; border-radius: 20px; background-image: radial-gradient(#dddbe6 1px, transparent 1px); background-size: 14px 14px; }
-.qr-frame { display: grid; place-items: center; padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 14px 32px rgba(33, 38, 58, .13); }
+.qr-frame { display: grid; place-items: center; max-width: 100%; padding: 14px; border-radius: 18px; background: #fff; box-shadow: 0 14px 32px rgba(33, 38, 58, .13); }
+.qr-frame canvas, .qr-frame svg { display: block; max-width: 100%; height: auto !important; }
 .download-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .download-button { min-height: 45px; border: 1px solid #dce0e8; border-radius: 12px; background: #fff; color: #303a4d; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
 .download-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 7px 15px rgba(36, 42, 62, .11); }
@@ -121,11 +208,12 @@
 
 @media (max-width: 820px) {
   .app-shell { display: block; }
-  .controls-panel { overflow: visible; padding: 24px 20px 28px; border-right: 0; border-bottom: 1px solid rgba(28,36,52,.1); }
-  .controls-heading h1 { font-size: 32px; }
-  .preview-area { padding: 26px 18px 34px; }
-  .preview-card { padding: 20px; border-radius: 22px; }
-  .qr-stage { min-height: 0; padding: 18px 0; }
+  .controls-panel { overflow: visible; padding: calc(20px + env(safe-area-inset-top)) 18px 26px; border-right: 0; border-bottom: 1px solid rgba(28,36,52,.1); }
+  .controls-heading h1 { font-size: 30px; }
+  .preview-area { padding: 24px 16px calc(32px + env(safe-area-inset-bottom)); }
+  .preview-card { padding: 18px; border-radius: 22px; }
+  .qr-stage { min-height: 0; padding: 14px; }
+  .qr-frame { padding: 10px; }
 }
 
 @media (max-width: 420px) { .color-grid, .corner-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); } }
